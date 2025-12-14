@@ -4,7 +4,6 @@
   "outputDirectory": "dist",
   "installCommand": "npm install",
   "framework": "vite",
-  "regions": ["iad1"],
   "env": {
     "NODE_ENV": "production",
     "USE_BACKEND": "true",
@@ -13,19 +12,10 @@
     "DB_PASSWORD": "",
     "DB_NAME": "rabeya_pharma_db"
   },
-  "functions": {
-    "server.js": {
-      "runtime": "@vercel/node@latest"
-    }
-  },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/server.js"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/api/$1"
     }
   ]
 }
