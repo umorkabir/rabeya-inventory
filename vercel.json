@@ -25,10 +25,6 @@
   ],
   "env": {
     "NODE_ENV": "production",
-    "USE_BACKEND": "true",
-    "DB_HOST": "@rabeya-db-host",
-    "DB_USER": "@rabeya-db-user",
-    "DB_PASSWORD": "@rabeya-db-password",
-    "DB_NAME": "@rabeya-db-name"
+    "USE_BACKEND": "true"
   }
 }
