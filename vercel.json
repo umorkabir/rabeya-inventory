@@ -15,7 +15,7 @@
   },
   "functions": {
     "server.js": {
-      "runtime": "@vercel/node"
+      "runtime": "@vercel/node@latest"
     }
   },
   "rewrites": [
