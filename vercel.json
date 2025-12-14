@@ -1,25 +1,27 @@
 {
   "version": 2,
-  "functions": {
-    "server.js": {
-      "runtime": "nodejs18.x"
-    }
-  },
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/server.js"
-    }
-  ],
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install",
+  "framework": "vite",
+  "regions": ["iad1"],
   "env": {
     "NODE_ENV": "production",
-    "USE_BACKEND": "true",
-    "DB_HOST": "localhost",
-    "DB_USER": "root",
-    "DB_PASSWORD": "",
-    "DB_NAME": "rabeya_pharma_db"
-  }
+    "USE_BACKEND": "true"
+  },
+  "functions": {
+    "server.js": {
+      "runtime": "@vercel/node"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/server.js"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
