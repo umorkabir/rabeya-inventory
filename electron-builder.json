@@ -1,0 +1,78 @@
+{
+  "appId": "com.rabeya.pharma",
+  "productName": "Rabeya Pharma Management",
+  "directories": {
+    "output": "electron-dist"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/main.js",
+    "electron/preload.js",
+    "node_modules/**/*",
+    "db/**/*",
+    "server.js",
+    "!**/*.map",
+    "!**/node_modules/**/{README.md,README,readme.md,readme,test,tests,.bin}",
+    "!**/node_modules/**/{.bin}",
+    "!**/node_modules/**/@types",
+    "!**/node_modules/**/electron/dist",
+    "!**/node_modules/**/electron/src"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      },
+      {
+        "target": "msi",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "assets/icon.ico",
+    "requestedExecutionLevel": "requireAdministrator"
+  },
+  "nsis": {
+    "oneClick": false,
+    "installerIcon": "assets/icon.ico",
+    "installerHeaderIcon": "assets/icon.ico",
+    "allowToChangeInstallationDirectory": true,
+    "installerLanguages": ["en_US"],
+    "license": "LICENSE",
+    "artifactName": "${productName}-Setup-${version}.${ext}",
+    "deleteAppDataOnUninstall": false,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "${productName}",
+    "runAfterFinish": true
+  },
+  "msi": {
+    "artifactName": "${productName}-Installer-${version}.${ext}"
+  },
+  "mac": {
+    "target": "dmg",
+    "icon": "assets/icon.icns",
+    "category": "public.app-category.business"
+  },
+  "linux": {
+    "target": "AppImage",
+    "icon": "assets/icon.png",
+    "category": "Office"
+  },
+  "publish": null,
+  "buildDependenciesFromSource": true,
+  "extraResources": [
+    {
+      "from": "db/schema.sql",
+      "to": "db/schema.sql"
+    },
+    {
+      "from": "README.md",
+      "to": "README.md"
+    }
+  ]
+}

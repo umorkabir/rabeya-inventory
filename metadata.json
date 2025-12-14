@@ -1,0 +1,8 @@
+{
+  "requestFramePermissions": [
+    "camera",
+    "serial"
+  ],
+  "name": "RABEYA PHARMA",
+  "description": "A comprehensive pharmacy management and POS system."
+}

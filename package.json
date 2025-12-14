@@ -1,0 +1,40 @@
+{
+  "name": "rabeya-pharma",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.js",
+  "homepage": "./",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node server.js",
+    "prod": "NODE_ENV=production node server.js",
+    "deploy:netlify": "npm run build && netlify deploy --prod --dir=dist",
+    "deploy:vercel": "vercel --prod",
+    "deploy:render": "npm run build && rsync -avz dist/ user@your-server:/var/www/rabeya-pharma/",
+    "electron": "vite --mode development --force",
+    "electron:dev": "ELECTRON_IS_DEV=true vite build && electron dist/main.js",
+    "electron:build": "vite build && electron-builder",
+    "electron:build:win": "vite build && electron-builder --win"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@google/genai": "^1.29.0",
+    "recharts": "^3.3.0",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.4",
+    "cors": "^2.8.5",
+    "sqlite3": "^5.1.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}

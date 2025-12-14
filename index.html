@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RABEYA PHARMA</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/logo.png" type="image/png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="/index.tsx"></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://aistudiocdn.com/react@^19.2.0",
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+        "react/": "https://aistudiocdn.com/react@^19.2.0/",
+        "@google/genai": "https://aistudiocdn.com/@google/genai@^1.29.0",
+        "recharts": "https://aistudiocdn.com/recharts@^3.3.0"
+      }
+    }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            --font-display: 'Poppins', var(--font-sans);
+            
+            /* Color Hues */
+            --slate-50: 248 250 252; --slate-100: 241 245 249; --slate-200: 226 232 240; --slate-300: 203 213 225; --slate-400: 148 163 184; --slate-500: 100 116 139; --slate-600: 71 85 105; --slate-700: 51 65 85; --slate-800: 30 41 59; --slate-900: 15 23 42; --slate-950: 2 6 23;
+            --blue-hue: 220; --green-hue: 150; --purple-hue: 260; --orange-hue: 30; --red-hue: 0; --pink-hue: 330; --slate-hue: 220;
+
+            /* Default Theme: Green */
+            --primary-hue: var(--green-hue);
+            --accent-hue: var(--blue-hue);
+            --danger-hue: var(--red-hue);
+            --warning-hue: var(--orange-hue);
+            --text-hue: var(--slate-hue);
+
+            /* Radius & Padding */
+            --radius: 0.5rem;
+            --card-padding: 1.5rem;
+        }
+        
+        /* Light Theme */
+        :root, html.light {
+            --bg-primary: hsl(var(--primary-hue), 20%, 98%);
+            --bg-subtle: hsl(var(--primary-hue), 20%, 95%);
+            --bg-card: white;
+            /* Text colors now use --text-hue */
+            --text-primary: hsl(var(--text-hue), 25%, 25%);
+            --text-secondary: hsl(var(--text-hue), 15%, 45%);
+            --border: hsl(var(--primary-hue), 20%, 92%);
+            --primary: hsl(var(--primary-hue), 75%, 50%);
+            --accent: hsl(var(--accent-hue), 60%, 40%);
+            --danger: hsl(var(--danger-hue), 80%, 50%);
+            --warning: hsl(var(--warning-hue), 95%, 50%);
+        }
+        
+        /* Dark Theme */
+        html.dark {
+            --bg-primary: hsl(var(--primary-hue), 15%, 10%);
+            --bg-subtle: hsl(var(--primary-hue), 15%, 13%);
+            --bg-card: hsl(var(--primary-hue), 15%, 15%);
+            /* Text colors now use --text-hue */
+            --text-primary: hsl(var(--text-hue), 20%, 90%);
+            --text-secondary: hsl(var(--text-hue), 15%, 60%);
+            --border: hsl(var(--primary-hue), 10%, 25%);
+            --primary: hsl(var(--primary-hue), 70%, 60%);
+            --accent: hsl(var(--accent-hue), 60%, 55%);
+            --danger: hsl(var(--danger-hue), 70%, 60%);
+            --warning: hsl(var(--warning-hue), 90%, 60%);
+        }
+        
+        /* Theme Selection */
+        [data-theme="green"] { --primary-hue: var(--green-hue); }
+        [data-theme="purple"] { --primary-hue: var(--purple-hue); }
+        [data-theme="orange"] { --primary-hue: var(--orange-hue); }
+        [data-theme="red"] { --primary-hue: var(--red-hue); }
+        [data-theme="pink"] { --primary-hue: var(--pink-hue); }
+        
+        /* Special overrides for Slate theme for better contrast */
+        html.light[data-theme="slate"] { 
+            --primary: rgb(var(--slate-700));
+            --bg-primary: rgb(var(--slate-50));
+            --bg-subtle: rgb(var(--slate-100));
+            --border: rgb(var(--slate-200));
+        }
+        html.dark[data-theme="slate"] { 
+            --primary: rgb(var(--slate-400));
+            --bg-primary: rgb(var(--slate-900));
+            --bg-subtle: rgb(var(--slate-950));
+            --bg-card: rgb(var(--slate-800));
+            --border: rgb(var(--slate-700));
+        }
+        
+        /* Radius settings */
+        [data-radius="sharp"] { --radius: 0.25rem; }
+        [data-radius="rounded"] { --radius: 0.5rem; }
+        [data-radius="pill"] { --radius: 0.75rem; }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body, #root { height: 100%; margin: 0; padding: 0; }
+        
+        body {
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1,h2,h3,h4,h5,h6 {
+            font-family: var(--font-display);
+            color: var(--text-primary);
+        }
+
+        /* Component Styles */
+        .card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--card-padding); box-shadow: 0 1px 2px color-mix(in srgb, var(--border) 50%, transparent), 0 2px 4px color-mix(in srgb, var(--border) 30%, transparent); }
+        .popover-panel { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+        .settings-nav-item:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary) inset;
+        }
+        
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500; padding: 0.5rem 1rem; border-radius: var(--radius); transition: all 0.2s; border: 1px solid transparent; user-select: none; }
+        .btn:focus-visible { 
+            outline: none;
+            box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--primary);
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background-color: var(--primary); color: white; } .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+        .btn-secondary { background-color: transparent; color: var(--primary); border-color: var(--primary); } .btn-secondary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--primary) 10%, transparent); }
+        .btn-danger { background-color: var(--danger); color: white; } .btn-danger:hover:not(:disabled) { opacity: 0.9; }
+        .btn-accent { background-color: var(--accent); color: white; } .btn-accent:hover:not(:disabled) { opacity: 0.9; }
+        .btn-ghost { background-color: transparent; color: var(--text-secondary); } .btn-ghost:hover:not(:disabled) { background-color: var(--bg-subtle); color: var(--text-primary); }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%; padding: 0.625rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--bg-subtle); color: var(--text-primary); font-size: 0.875rem; transition: all 0.2s;
+        }
+        .form-input::placeholder, .form-textarea::placeholder { color: var(--text-secondary); opacity: 0.7; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent); background-color: var(--bg-card); }
+        .form-radio, .form-checkbox { border-radius: 99px; border-color: var(--border); color: var(--primary); } .form-radio:focus, .form-checkbox:focus { ring-color: var(--primary); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; background-color: var(--bg-subtle); }
+        tbody tr:hover { background-color: color-mix(in srgb, var(--primary) 5%, transparent); }
+
+        /* Custom scrollbar for webkit browsers */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: var(--border);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: color-mix(in srgb, var(--primary) 40%, transparent);
+        }
+
+        /* Animations & Print */
+        @keyframes fade-in-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in-up { animation: fade-in-up 0.3s ease-out forwards; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+        .animate-shake { animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes scan-line { 0% { top: 0; } 100% { top: 100%; } }
+        .animate-scan-line { animation: scan-line 2s ease-in-out infinite alternate; }
+
+        @media print {
+            body, #root { background-color: white !important; color: black !important; }
+            .no-print { display: none !important; }
+            .card-print-styles { box-shadow: none !important; border: 1px solid #ccc !important; }
+            .print-area { display: block !important; position: absolute; left: 0; top: 0; }
+            .print-chart { display: block !important; }
+        }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+</body>
+</html>
