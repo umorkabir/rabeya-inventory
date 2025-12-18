@@ -6,9 +6,7 @@
   "framework": "vite",
   "env": {
     "NODE_ENV": "production",
-    "USE_BACKEND": "true",
-    "DB_CONNECTION_STRING": "@vercel_database_url",
-    "PLANETSCALE_DB": "@vercel_database_url"
+    "USE_BACKEND": "false"
   },
   "rewrites": [
     {
