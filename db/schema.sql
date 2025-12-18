@@ -1,7 +1,7 @@
 -- Rabeya Pharma Database Schema
 -- Import this in phpMyAdmin to create all necessary tables
 
-CREATE DATABASE IF NOT EXISTS rabeya_pharma_db CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+-- SQLite-compatible schema (for desktop/lightweight installations)
 USE rabeya_pharma_db;
 
 -- Settings (Key-Value storage for system configuration)

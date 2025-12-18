@@ -7,10 +7,8 @@
   "env": {
     "NODE_ENV": "production",
     "USE_BACKEND": "true",
-    "DB_HOST": "localhost",
-    "DB_USER": "root",
-    "DB_PASSWORD": "",
-    "DB_NAME": "rabeya_pharma_db"
+    "DB_CONNECTION_STRING": "@vercel_database_url",
+    "PLANETSCALE_DB": "@vercel_database_url"
   },
   "rewrites": [
     {

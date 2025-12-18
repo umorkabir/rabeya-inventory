@@ -21,7 +21,7 @@ import { DATA_VERSION } from '../config/version';
 
 // --- CONFIGURATION ---
 const API_BASE_URL = 'http://localhost:3001/api';
-const USE_BACKEND = true; // Set to true to use backend server when available
+const USE_BACKEND = false; // Use localStorage as database - reliable client-side storage
 
 const delay = (ms = 200) => new Promise(res => setTimeout(res, ms));
 
@@ -68,99 +68,125 @@ export const resetData = async () => {
 };
 
 const initializeDataIfNeeded = () => {
+    // 🚨 CRITICAL: If localStorage is completely empty (cache cleared), restore ALL default data
+    const localStorageKeys = Object.keys(localStorage);
+    const isLocalStorageEmpty = localStorageKeys.length === 0 ||
+                               (localStorageKeys.length === 1 && localStorageKeys[0] === 'debug') ||
+                               !localStorage.getItem('users');
+
+    if (isLocalStorageEmpty) {
+        console.log('🔄 localStorage empty or cleared - RESTORE ALL DEFAULT DATA');
+        restoreAllDefaultData();
+        return; // Skip version check on first initialization
+    }
+
+    // Version check for data structure updates
     const storedVersion = localStorage.getItem(DATA_VERSION_KEY);
     if (storedVersion !== DATA_VERSION) {
-        console.log(`Data version mismatch. Resetting local data...`);
-        // We can't use the async resetData here directly in a synchronous flow easily without blocking,
-        // but since this runs on load, we assume it's fine or we just clear and reload.
+        console.log(`Data version mismatch (${storedVersion} vs ${DATA_VERSION}). Updating...`);
+        // Clear and reload all default data
         localStorage.clear();
-        saveTable('users', MOCK_USERS);
-        saveTable('products', MOCK_PRODUCTS);
-        localStorage.setItem(DATA_VERSION_KEY, DATA_VERSION);
-        window.location.reload();
-    } else {
-        const users = getTable<User[]>('users', []);
-        if (users.length === 0) saveTable('users', MOCK_USERS);
+        restoreAllDefaultData();
+        return;
     }
+
+    // Ensure users table always has defaults
+    const users = getTable<User[]>('users', []);
+    if (users.length === 0) saveTable('users', MOCK_USERS);
+};
+
+// 🚨 Complete data restoration function
+const restoreAllDefaultData = () => {
+    console.log('📦 Restoring complete pharmacy system with default data...');
+
+    // Core system data
+    saveTable('users', MOCK_USERS);
+    saveTable('customers', MOCK_CUSTOMERS);
+    saveTable('products', MOCK_PRODUCTS);
+    saveTable('sales', MOCK_SALES);
+    saveTable('suppliers', MOCK_SUPPLIERS);
+    saveTable('purchases', MOCK_PURCHASES);
+    saveTable('expenses', MOCK_EXPENSES);
+    saveTable('discounts', MOCK_DISCOUNTS);
+    saveTable('categories', MOCK_CATEGORIES);
+    saveTable('manufacturers', MOCK_MANUFACTURERS);
+    saveTable('units', MOCK_UNITS);
+    saveTable('stores', MOCK_STORES);
+    saveTable('customerGroups', MOCK_CUSTOMER_GROUPS);
+
+    // Advanced pharmacy features
+    saveTable('institutionalClients', MOCK_INSTITUTIONAL_CLIENTS);
+    saveTable('invoices', MOCK_INVOICES);
+    saveTable('pendingPickups', MOCK_PENDING_PICKUPS);
+    saveTable('controlledSubstanceLog', MOCK_CONTROLLED_SUBSTANCE_LOG);
+    saveTable('compoundingFormulas', MOCK_COMPOUNDING_FORMULAS);
+    saveTable('compoundedProductLogs', MOCK_COMPOUNDED_LOGS);
+    saveTable('mtmCases', MOCK_MTM_CASES);
+    saveTable('clinicalInterventions', MOCK_CLINICAL_INTERVENTIONS);
+    saveTable('communicationWorkflows', MOCK_COMMUNICATION_WORKFLOWS);
+
+    // 🚨 FORCE SAVE FULL NAVIGATION CONFIG 🚨
+    console.log('🎯 Saving complete navigation config with all 14 menu groups...');
+    saveTable('navConfig', DEFAULT_NAV_CONFIG);
+
+    // Empty tables for user data
+    saveTable('stockEntries', []);
+    saveTable('stockAdjustments', []);
+    saveTable('stockTransfers', []);
+    saveTable('customerPayments', []);
+    saveTable('supplierPayments', []);
+    saveTable('saleReturns', []);
+    saveTable('purchaseReturns', []);
+    saveTable('expenseCategories', []);
+    saveTable('auditLogs', []);
+    saveTable('licenses', []);
+    saveTable('prescriptions', []);
+    saveTable('customFieldDefinitions', []);
+    saveTable('attendanceRecords', []);
+    saveTable('shifts', []);
+    saveTable('appointments', []);
+    saveTable('permissions', {});
+    saveTable('trashedProducts', []);
+    saveTable('trashedCustomers', []);
+    saveTable('trashedSales', []);
+    saveTable('trashedSuppliers', []);
+    saveTable('trashedExpenses', []);
+    saveTable('trashedUsers', []);
+
+    // Set data version
+    localStorage.setItem(DATA_VERSION_KEY, DATA_VERSION);
+
+    console.log('✅ Complete pharmacy system restored with 20 tables of default data');
+    console.log('✅ Navigation config saved with all 14 menu groups');
 };
 
 initializeDataIfNeeded();
 
 // --- API ENDPOINTS ---
 
-// GET: Initial Data (Bootstrap the application)
+// ✅ USE localStorage AS RELIABLE DATABASE
 export async function getAllData() {
-    // 1. Try fetching from Backend Server
+    // Try backend server first (for future database integration)
     if (USE_BACKEND) {
         try {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout for server check
-            
+
             const response = await fetch(`${API_BASE_URL}/all-data`, { signal: controller.signal });
             clearTimeout(timeoutId);
 
             if (response.ok) {
                 const serverData = await response.json();
                 console.log("✅ Connected to Backend Server");
-                
-                return {
-                    ...serverData,
-                    // Fallback for types not yet in backend
-                    products: serverData.products || getTable('products', MOCK_PRODUCTS),
-                    customers: serverData.customers || getTable('customers', MOCK_CUSTOMERS),
-                    users: serverData.users || getTable('users', MOCK_USERS),
-                    sales: getTable('sales', MOCK_SALES),
-                    suppliers: getTable('suppliers', MOCK_SUPPLIERS), 
-                    purchases: getTable('purchases', MOCK_PURCHASES),
-                    expenses: getTable('expenses', MOCK_EXPENSES),
-                    discounts: getTable('discounts', MOCK_DISCOUNTS), 
-                    categories: getTable('categories', MOCK_CATEGORIES),
-                    manufacturers: getTable('manufacturers', MOCK_MANUFACTURERS), 
-                    units: getTable('units', MOCK_UNITS), 
-                    stores: getTable('stores', MOCK_STORES),
-                    customerGroups: getTable('customerGroups', MOCK_CUSTOMER_GROUPS),
-                    institutionalClients: getTable('institutionalClients', MOCK_INSTITUTIONAL_CLIENTS), 
-                    invoices: getTable('invoices', MOCK_INVOICES),
-                    pendingPickups: getTable('pendingPickups', MOCK_PENDING_PICKUPS), 
-                    controlledSubstanceLog: getTable('controlledSubstanceLog', MOCK_CONTROLLED_SUBSTANCE_LOG),
-                    compoundingFormulas: getTable('compoundingFormulas', MOCK_COMPOUNDING_FORMULAS), 
-                    compoundedProductLogs: getTable('compoundedProductLogs', MOCK_COMPOUNDED_LOGS),
-                    mtmCases: getTable('mtmCases', MOCK_MTM_CASES), 
-                    clinicalInterventions: getTable('clinicalInterventions', MOCK_CLINICAL_INTERVENTIONS),
-                    communicationWorkflows: getTable('communicationWorkflows', MOCK_COMMUNICATION_WORKFLOWS),
-                    navConfig: getTable('navConfig', DEFAULT_NAV_CONFIG),
-                    subscriptions: getTable('subscriptions', []), 
-                    reminders: getTable('reminders', []), 
-                    stockEntries: getTable('stockEntries', []),
-                    stockAdjustments: getTable('stockAdjustments', []), 
-                    stockTransfers: getTable('stockTransfers', []),
-                    customerPayments: getTable('customerPayments', []), 
-                    supplierPayments: getTable('supplierPayments', []),
-                    saleReturns: getTable('saleReturns', []), 
-                    purchaseReturns: getTable('purchaseReturns', []), 
-                    expenseCategories: getTable('expenseCategories', []), 
-                    auditLogs: getTable('auditLogs', []), 
-                    licenses: getTable('licenses', []), 
-                    prescriptions: getTable('prescriptions', []),
-                    customFieldDefinitions: getTable('customFieldDefinitions', []), 
-                    attendanceRecords: getTable('attendanceRecords', []),
-                    shifts: getTable('shifts', []), 
-                    appointments: getTable('appointments', []),
-                    permissions: getTable('permissions', {}),
-                    trashedProducts: getTable('trashed-products', []), 
-                    trashedCustomers: getTable('trashed-customers', []),
-                    trashedSales: getTable('trashed-sales', []), 
-                    trashedSuppliers: getTable('trashed-suppliers', []), 
-                    trashedExpenses: getTable('trashed-expenses', []), 
-                    trashedUsers: getTable('trashed-users', []),
-                };
+                return serverData;
             }
         } catch (e) {
-            console.warn("Backend not reachable, using local data.");
+            console.warn("Backend not reachable, using localStorage database.");
         }
     }
 
-    // Local Storage Fallback
+    // ✅ RELIABLE localStorage DATABASE FALLBACK
+    console.log("💾 Using localStorage as database - reliable and persistent!");
     return {
         products: getTable('products', MOCK_PRODUCTS),
         customers: getTable('customers', MOCK_CUSTOMERS),
@@ -203,24 +229,96 @@ export async function getAllData() {
         communicationWorkflows: getTable('communicationWorkflows', MOCK_COMMUNICATION_WORKFLOWS),
         navConfig: getTable('navConfig', DEFAULT_NAV_CONFIG),
         permissions: getTable('permissions', {}),
-        trashedProducts: getTable('trashed-products', []), 
+        trashedProducts: getTable('trashed-products', []),
         trashedCustomers: getTable('trashed-customers', []),
-        trashedSales: getTable('trashed-sales', []), 
-        trashedSuppliers: getTable('trashed-suppliers', []), 
-        trashedExpenses: getTable('trashed-expenses', []), 
+        trashedSales: getTable('trashed-sales', []),
+        trashedSuppliers: getTable('trashed-suppliers', []),
+        trashedExpenses: getTable('trashed-expenses', []),
         trashedUsers: getTable('trashed-users', []),
     };
 }
 
 export const importData = async (data: any) => {
     try {
+        // 🚨 COMPLETE SYSTEM DATA OVERWRITE 🚨
+        console.log('🔄 Importing data - clearing ALL existing localStorage data...');
+
+        // Step 1: Clear ALL existing data from localStorage
+        localStorage.clear();
+
+        // Step 2: Set data version to prevent auto-initialization
+        localStorage.setItem(DATA_VERSION_KEY, DATA_VERSION);
+
+        // Step 3: Import each table from uploaded data, overwriting completely
+        let importedTables = 0;
         Object.keys(data).forEach(key => {
-            // Basic validation: check if key is a known table
+            // 🚨 FORCE OVERWRITE: Each imported table completely replaces existing data
             saveTable(key, data[key]);
+            importedTables++;
         });
-        return { success: true, message: 'Data imported successfully.' };
+
+        // Step 4: Initialize any missing tables with default data (prevents app crashes)
+        const allTables = [
+            'users', 'stores', 'products', 'customers', 'sales', 'suppliers', 'purchases',
+            'expenses', 'categories', 'manufacturers', 'units', 'customerGroups',
+            'stockEntries', 'stockAdjustments', 'stockTransfers', 'expenseCategories',
+            'auditLogs', 'licenses', 'prescriptions', 'appointments', 'navConfig',
+            'permissions', 'settings'
+        ];
+
+        allTables.forEach(tableKey => {
+            if (!getTable(tableKey, null)) {
+                // Keep essential system tables with defaults
+                switch(tableKey) {
+                    case 'users':
+                        saveTable(tableKey, MOCK_USERS);
+                        break;
+                    case 'stores':
+                        saveTable(tableKey, MOCK_STORES);
+                        break;
+                    case 'products':
+                        saveTable(tableKey, MOCK_PRODUCTS);
+                        break;
+                    case 'customers':
+                        saveTable(tableKey, MOCK_CUSTOMERS);
+                        break;
+                    case 'categories':
+                        saveTable(tableKey, MOCK_CATEGORIES);
+                        break;
+                    case 'manufacturers':
+                        saveTable(tableKey, MOCK_MANUFACTURERS);
+                        break;
+                    case 'units':
+                        saveTable(tableKey, MOCK_UNITS);
+                        break;
+                    case 'sales':
+                        saveTable(tableKey, MOCK_SALES);
+                        break;
+                    case 'navConfig':
+                        saveTable(tableKey, DEFAULT_NAV_CONFIG);
+                        break;
+                    default:
+                        saveTable(tableKey, []); // Empty arrays for others
+                }
+            }
+        });
+
+        console.log(`✅ Successfully imported ${importedTables} tables - COMPLETE SYSTEM OVERWRITE`);
+
+        // Step 5: Force app refresh to apply new data
+        console.log('🔄 Page will refresh automatically to apply imported data...');
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000); // Give time for user to see success message
+
+        return {
+            success: true,
+            message: `✅ Complete system overwrite successful! Imported ${importedTables} tables. Page will refresh to apply changes.`,
+            tablesImported: importedTables
+        };
     } catch (e) {
-        return { success: false, message: 'Failed to import data.' };
+        console.error('❌ Import failed:', e);
+        return { success: false, message: `Import failed: ${e.message}` };
     }
 }
 

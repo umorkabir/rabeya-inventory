@@ -25,6 +25,7 @@ import {
 } from '../types';
 import { useAuth } from './AuthContext';
 import { useNotification } from './NotificationContext';
+import { DEFAULT_NAV_CONFIG } from '../config/navConfig';
 
 interface DataContextType {
   isLoading: boolean;
@@ -306,7 +307,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             setMtmCases(data.mtmCases || []);
             setClinicalInterventions(data.clinicalInterventions || []);
             setCommunicationWorkflows(data.communicationWorkflows || []);
-            setNavConfig(data.navConfig || []);
+            setNavConfig(data.navConfig && data.navConfig.length > 0 ? data.navConfig : DEFAULT_NAV_CONFIG);
             setTrashedProducts(data.trashedProducts || []);
             setTrashedCustomers(data.trashedCustomers || []);
             setTrashedSales(data.trashedSales || []);

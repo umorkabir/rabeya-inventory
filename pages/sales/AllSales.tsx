@@ -125,7 +125,7 @@ const AllSales: React.FC<AllSalesProps> = ({ setCurrentPage }) => {
               <table className="w-full text-left text-sm">
                   <thead>
                       <tr className="bg-bg-subtle">
-                          <th className="p-3 font-semibold no-print">Action</th>
+                          <th className="p-3 font-semibold no-print w-20">Action</th>
                           <th className="p-3 font-semibold">Date</th>
                           <th className="p-3 font-semibold">Invoice No.</th>
                           <th className="p-3 font-semibold">Customer name</th>

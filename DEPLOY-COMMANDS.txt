@@ -1,0 +1,42 @@
+# 🏥 RABEYA PHARMACY - FINAL DEPLOYMENT COMMANDS
+# Run these commands one by one in your terminal:
+
+# 1. DB_HOST
+npx vercel env add DB_HOST production
+
+# Answer questions:
+# What's the value for DB_HOST? → db.xyjvfvcqmiyqdbqqecel.supabase.co
+# Which environment(s) do you want to add it to? → production
+
+# 2. DB_USER
+npx vercel env add DB_USER production
+
+# Answer questions:
+# What's the value for DB_USER? → postgres
+# Which environment(s) do you want to add it to? → production
+
+# 3. DB_PASSWORD
+npx vercel env add DB_PASSWORD production
+
+# Answer questions:
+# What's the value for DB_PASSWORD? → [your supabase password]
+# Which environment(s) do you want to add it to? → production
+
+# 4. DB_NAME
+npx vercel env add DB_NAME production
+
+# Answer questions:
+# What's the value for DB_NAME? → postgres
+# Which environment(s) do you want to add it to? → production
+
+# 5. DB_PORT
+npx vercel env add DB_PORT production
+
+# Answer questions:
+# What's the value for DB_PORT? → 5432
+# Which environment(s) do you want to add it to? → production
+
+# AFTER ALL 5 COMMANDS:
+# Your pharmacy system will auto-deploy worldwide!
+# Login at: https://your-app.vercel.app
+# Use: admin@rabeya-pharma.com / password

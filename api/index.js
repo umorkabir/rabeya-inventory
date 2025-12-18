@@ -1,15 +1,15 @@
 
 import mysql from 'mysql2/promise';
 
-// MySQL Configuration for Vercel serverless
+// PlanetScale/Vercel Database Configuration
 const mysqlConfig = {
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'rabeya_pharma_db',
+    uri: process.env.DATABASE_URL || process.env.DB_CONNECTION_STRING || process.env.PLANETSCALE_DB,
     connectTimeout: 60000,
     acquireTimeout: 60000,
     timeout: 60000,
+    ssl: {
+        rejectUnauthorized: false
+    }
 };
 
 // Helper functions
